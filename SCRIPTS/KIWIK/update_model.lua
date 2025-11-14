@@ -1,3 +1,30 @@
+
+-- UNIVERSAL TX16 + COMPANION HEADER (Minimalist A1)
+local isCompanion = (not lcd.drawScreenTitle) or (LCD_W==nil) or (LCD_W==0)
+local W = LCD_W or 480
+local H = LCD_H or 272
+local function px(x) return math.floor(x*(W/128)) end
+local function py(y) return math.floor(y*(H/64)) end
+local function drawTextS(x,y,...) return lcd.drawText(px(x),py(y),...) end
+local function drawRectS(x,y,w,h,f) return lcd.drawRectangle(px(x),py(y),px(w),py(h),f) end
+local function drawFillRectS(x,y,w,h,f) return lcd.drawFilledRectangle(px(x),py(y),px(w),py(h),f) end
+local function drawLineS(x1,y1,x2,y2,p,f) return lcd.drawLine(px(x1),py(y1),px(x2),py(y2),p,f) end
+local function drawTitleSafe(t,p,g)
+ if lcd.drawScreenTitle then lcd.drawScreenTitle(t,p or 0,g or 0)
+ else drawTextS(4,4,t,MIDSIZE) end
+end
+if isCompanion then
+ model={deleteFlightModes=function()end,deleteInputs=function()end,deleteMixes=function()end,
+ insertInput=function()end,insertMix=function()end,setCustomFunction=function()end,
+ getInput=function()return{} end,getMix=function()return{} end,getCustomFunction=function()return{} end}
+end
+local function preview(name)
+ lcd.clear()
+ drawTitleSafe(name.." (Preview)",0,0)
+ drawTextS(10,40,"Companion Mode - Layout Preview",0)
+ drawTextS(10,70,"TX16 = Full Functionality",0)
+end
+
 --	 |  / _)         _)       |  /     \  | _)                 
 --	 . <   | \ \  \ / | ____| . <     |\/ |  | \ \ /   -_)   _|
 --	_|\_\ _|  \_/\_/ _|      _|\_\   _|  _| _|  _\_\ \___| _|  
@@ -149,11 +176,11 @@ end
 local function drawIntroPage(event)
 	-- draw user warning
 	lcd.clear()
-	lcd.drawScreenTitle("Kiwi-K Mixer", 0, 0)
-	lcd.drawText(6, 11, "WARNING!", MIDSIZE, BLINK)
-	lcd.drawText(6, 27, "Set up model with Kiwi-K", SMLSIZE)
-	lcd.drawText(6, 37, "before updating settings!", SMLSIZE)
-	lcd.drawText(6, 47, "Use page to continue. >>", SMLSIZE)
+	drawTitleSafe("Kiwi-K Mixer", 0, 0)
+	drawTextS(6, 11, "WARNING!", MIDSIZE, BLINK)
+	drawTextS(6, 27, "Set up model with Kiwi-K", SMLSIZE)
+	drawTextS(6, 37, "before updating settings!", SMLSIZE)
+	drawTextS(6, 47, "Use page to continue. >>", SMLSIZE)
 	
 	-- if user continues, move to next page
 	if event == EVT_VIRTUAL_NEXT_PAGE then
@@ -167,22 +194,22 @@ end
 local function drawEditorPage(event)
 	-- draw common elements
 	lcd.clear()
-	lcd.drawScreenTitle("Kiwi-K Robot Editor", 0, 0)
-	lcd.drawText(6, 10, "Invert L Motor")
-	lcd.drawRectangle(104, 10, 7, 7)
-	lcd.drawText(6, 19, "Invert R Motor")
-	lcd.drawRectangle(104, 19, 7, 7)
-	lcd.drawText(6, 28, "Invert Steering")
-	lcd.drawRectangle(104, 28, 7, 7)
-	lcd.drawText(6, 37, "Straight Speed")
-	lcd.drawText(100, 37, fb_weight or '---')
-	lcd.drawText(6, 46, "Steering Speed")
-	lcd.drawText(100, 46, lr_weight or '---')
+	drawTitleSafe("Kiwi-K Robot Editor", 0, 0)
+	drawTextS(6, 10, "Invert L Motor")
+	drawRectS(104, 10, 7, 7)
+	drawTextS(6, 19, "Invert R Motor")
+	drawRectS(104, 19, 7, 7)
+	drawTextS(6, 28, "Invert Steering")
+	drawRectS(104, 28, 7, 7)
+	drawTextS(6, 37, "Straight Speed")
+	drawTextS(100, 37, fb_weight or '---')
+	drawTextS(6, 46, "Steering Speed")
+	drawTextS(100, 46, lr_weight or '---')
 	
 	-- draw servo elements if model has servo
   	if has_servo then
-  		lcd.drawText(6, 55, "Servo Disarm Pos.")
-  		lcd.drawText(100, 55, servo_center or '---')
+  		drawTextS(6, 55, "Servo Disarm Pos.")
+  		drawTextS(100, 55, servo_center or '---')
   	end
   	  	
   	-- if elements are inverted, draw check
@@ -199,8 +226,8 @@ local function drawEditorPage(event)
   	-- field handler
   	if page_field == 0 then
   		-- draw selection box
-  		lcd.drawRectangle(104, 10, 7, 7)
-  		lcd.drawFilledRectangle(104, 10, 7, 7)
+  		drawRectS(104, 10, 7, 7)
+  		drawFillRectS(104, 10, 7, 7)
   		
   		if event == EVT_VIRTUAL_ENTER then
   			-- invert l motor mix
@@ -225,8 +252,8 @@ local function drawEditorPage(event)
 				 		
   	elseif page_field == 1 then
   		-- draw selection box
-  		lcd.drawRectangle(104, 19, 7, 7)
-  		lcd.drawFilledRectangle(104, 19, 7, 7)
+  		drawRectS(104, 19, 7, 7)
+  		drawFillRectS(104, 19, 7, 7)
   		
   		if event == EVT_VIRTUAL_ENTER then
   			-- invert r motor mix
@@ -251,8 +278,8 @@ local function drawEditorPage(event)
 		
   	elseif page_field == 2 then
   		-- draw selection box
-   		lcd.drawRectangle(104, 28, 7, 7)
-  		lcd.drawFilledRectangle(104, 28, 7, 7)
+   		drawRectS(104, 28, 7, 7)
+  		drawFillRectS(104, 28, 7, 7)
   		
   		if event == EVT_VIRTUAL_ENTER then
   			-- toggle editing mode
@@ -276,7 +303,7 @@ local function drawEditorPage(event)
   	elseif page_field == 3 then
   		-- draw selection box, editing box
     	if is_editing then
-	    	lcd.drawFilledRectangle(99, 36, 17, 9)
+	    	drawFillRectS(99, 36, 17, 9)
 	    	-- edit fb_weight values
 	    	if event == EVT_VIRTUAL_NEXT then
 				if fb_weight < 100 then
@@ -288,7 +315,7 @@ local function drawEditorPage(event)
 			   	end
 			end
 		else 
-			lcd.drawRectangle(98, 35, 19, 11)   	
+			drawRectS(98, 35, 19, 11)   	
 		end	
     	
     	if event == EVT_VIRTUAL_ENTER then
@@ -308,7 +335,7 @@ local function drawEditorPage(event)
   	elseif page_field == 4 then
   		-- draw selection box, editing box
     	if is_editing then
-	    	lcd.drawFilledRectangle(99, 45, 17, 9)
+	    	drawFillRectS(99, 45, 17, 9)
 	    	-- edit lr_weight values
 	    	if event == EVT_VIRTUAL_NEXT then
 				if lr_weight < 100 then
@@ -320,7 +347,7 @@ local function drawEditorPage(event)
 			   	end
 			end
 		else 
-			lcd.drawRectangle(98, 44, 19, 11)   	
+			drawRectS(98, 44, 19, 11)   	
 		end	
     	
     	if event == EVT_VIRTUAL_ENTER then
@@ -344,7 +371,7 @@ local function drawEditorPage(event)
   	else
   		-- draw selection box, editing box
     	if is_editing then
-	    	lcd.drawFilledRectangle(99, 54, 22, 9)
+	    	drawFillRectS(99, 54, 22, 9)
 	    	-- edit servo_center values
 	    	if event == EVT_VIRTUAL_NEXT then
 				if servo_center < 100 then
@@ -356,7 +383,7 @@ local function drawEditorPage(event)
 			   	end
 			end
 		else 
-			lcd.drawRectangle(98, 53, 24, 11)   	
+			drawRectS(98, 53, 24, 11)   	
 		end	
     	
     	if event == EVT_VIRTUAL_ENTER then
@@ -387,6 +414,12 @@ local function drawEditorPage(event)
 end
 
 local function run(event)
+        if isCompanion then
+            preview("update_model")
+            return 0
+        end
+
+
 	-- draw current page
 	if page == 0 then
 		drawIntroPage(event)
