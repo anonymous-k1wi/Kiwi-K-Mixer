@@ -1,3 +1,30 @@
+
+-- UNIVERSAL TX16 + COMPANION HEADER (Minimalist A1)
+local isCompanion = (not lcd.drawScreenTitle) or (LCD_W==nil) or (LCD_W==0)
+local W = LCD_W or 480
+local H = LCD_H or 272
+local function px(x) return math.floor(x*(W/128)) end
+local function py(y) return math.floor(y*(H/64)) end
+local function drawTextS(x,y,...) return lcd.drawText(px(x),py(y),...) end
+local function drawRectS(x,y,w,h,f) return lcd.drawRectangle(px(x),py(y),px(w),py(h),f) end
+local function drawFillRectS(x,y,w,h,f) return lcd.drawFilledRectangle(px(x),py(y),px(w),py(h),f) end
+local function drawLineS(x1,y1,x2,y2,p,f) return lcd.drawLine(px(x1),py(y1),px(x2),py(y2),p,f) end
+local function drawTitleSafe(t,p,g)
+ if lcd.drawScreenTitle then lcd.drawScreenTitle(t,p or 0,g or 0)
+ else drawTextS(4,4,t,MIDSIZE) end
+end
+if isCompanion then
+ model={deleteFlightModes=function()end,deleteInputs=function()end,deleteMixes=function()end,
+ insertInput=function()end,insertMix=function()end,setCustomFunction=function()end,
+ getInput=function()return{} end,getMix=function()return{} end,getCustomFunction=function()return{} end}
+end
+local function preview(name)
+ lcd.clear()
+ drawTitleSafe(name.." (Preview)",0,0)
+ drawTextS(10,40,"Companion Mode - Layout Preview",0)
+ drawTextS(10,70,"TX16 = Full Functionality",0)
+end
+
 --	 |  / _)         _)       |  /     \  | _)                 
 --	 . <   | \ \  \ / | ____| . <     |\/ |  | \ \ /   -_)   _|
 --	_|\_\ _|  \_/\_/ _|      _|\_\   _|  _| _|  _\_\ \___| _|  
@@ -197,11 +224,11 @@ end
 local function drawIntroPage(event)
 	-- draw user warning
 	lcd.clear()
-	lcd.drawScreenTitle("Kiwi-K Mixer", 0, 0)
-	lcd.drawText(6, 11, "WARNING!", MIDSIZE, BLINK)
-	lcd.drawText(6, 27, "Setup will erase existing", SMLSIZE)
-	lcd.drawText(6, 37, "model inputs and mix. Use", SMLSIZE)
-	lcd.drawText(6, 47, "page keys to navigate. >>", SMLSIZE)
+	drawTitleSafe("Kiwi-K Mixer", 0, 0)
+	drawTextS(6, 11, "WARNING!", MIDSIZE, BLINK)
+	drawTextS(6, 27, "Setup will erase existing", SMLSIZE)
+	drawTextS(6, 37, "model inputs and mix. Use", SMLSIZE)
+	drawTextS(6, 47, "page keys to navigate. >>", SMLSIZE)
 	
 	-- if user continues, move to next page
 	if event == EVT_VIRTUAL_NEXT_PAGE then
@@ -217,10 +244,10 @@ end
 local function drawQueryPage(event)
 	-- draw common elements
 	lcd.clear()
-	lcd.drawScreenTitle("Kiwi-K Define Robot", page_index, page_count)
-	lcd.drawText(6, 11, "DEFINE ROBOT", MIDSIZE)
-	lcd.drawText(6, 30, "Has motor")
-	lcd.drawText(6, 45, "Has servo")
+	drawTitleSafe("Kiwi-K Define Robot", page_index, page_count)
+	drawTextS(6, 11, "DEFINE ROBOT", MIDSIZE)
+	drawTextS(6, 30, "Has motor")
+	drawTextS(6, 45, "Has servo")
 
 	-- define position of check boxes
 	local motor_box_x = 64
@@ -230,8 +257,8 @@ local function drawQueryPage(event)
 	
 	-- draw check boxes for robot definition	
 	if page_field == 0 then  -- if selected field is index 0
-		lcd.drawFilledRectangle(motor_box_x, motor_box_y, 7, 7)
-		lcd.drawRectangle(servo_box_x, servo_box_y, 7, 7)
+		drawFillRectS(motor_box_x, motor_box_y, 7, 7)
+		drawRectS(servo_box_x, servo_box_y, 7, 7)
 		-- draw check if either has_motor or has_servo
 		if has_motor then
 			drawCheck(motor_box_x, motor_box_y)
@@ -240,8 +267,8 @@ local function drawQueryPage(event)
 			drawCheck(servo_box_x, servo_box_y)
 		end
 	else	-- if selected field is index 1
-		lcd.drawRectangle(motor_box_x, motor_box_y, 7, 7)
-		lcd.drawFilledRectangle(servo_box_x, servo_box_y, 7, 7)	
+		drawRectS(motor_box_x, motor_box_y, 7, 7)
+		drawFillRectS(servo_box_x, servo_box_y, 7, 7)	
 		-- draw check if either has_motor or has_servo
 		if has_motor then
 			drawCheck(motor_box_x, motor_box_y)
@@ -283,19 +310,19 @@ end
 local function drawWiringPage(event)
 	-- draw common elements
 	lcd.clear()
-	lcd.drawScreenTitle("Kiwi-K Wiring Setup", page_index, page_count)
-	lcd.drawText(6, 11, "WIRING SETUP", MIDSIZE)
-	lcd.drawText(4, 27, "Use the following RX setup:", SMLSIZE)
-	lcd.drawLine(2, 36, 125, 36, SOLID, FORCE) 
-	lcd.drawText(4, 40, "L DRIVE > CH2 | R DRIVE > CH3", SMLSIZE)
+	drawTitleSafe("Kiwi-K Wiring Setup", page_index, page_count)
+	drawTextS(6, 11, "WIRING SETUP", MIDSIZE)
+	drawTextS(4, 27, "Use the following RX setup:", SMLSIZE)
+	drawLineS(2, 36, 125, 36, SOLID, FORCE) 
+	drawTextS(4, 40, "L DRIVE > CH2 | R DRIVE > CH3", SMLSIZE)
 
 	-- give extra wiring instructions if has_servo or has_motor
 	if has_motor and has_servo then
-		lcd.drawText(2, 50, "W MOTOR > CH1 | W SERVO > CH4", SMLSIZE)
+		drawTextS(2, 50, "W MOTOR > CH1 | W SERVO > CH4", SMLSIZE)
 	elseif has_motor and not has_servo then
-		lcd.drawText(2, 50, "W MOTOR > CH1", SMLSIZE)
+		drawTextS(2, 50, "W MOTOR > CH1", SMLSIZE)
 	elseif has_servo and not has_motor then
-		lcd.drawText(2, 50, "W SERVO > CH4", SMLSIZE)
+		drawTextS(2, 50, "W SERVO > CH4", SMLSIZE)
 	end
 	
 	-- handle events
@@ -326,17 +353,17 @@ end
 local function drawWeaponRadioPage(event)
 	-- draw common elements
 	lcd.clear()
-	lcd.drawScreenTitle("Kiwi-K Weapon Setup", page_index, page_count)
-	lcd.drawText(6, 11, "WEAPON SETUP", MIDSIZE)
-	lcd.drawText(6, 38, "Weapon Input")
-	lcd.drawRectangle(80, 36, 27, 11)
-	lcd.drawRectangle(78, 34, 31, 15)
+	drawTitleSafe("Kiwi-K Weapon Setup", page_index, page_count)
+	drawTextS(6, 11, "WEAPON SETUP", MIDSIZE)
+	drawTextS(6, 38, "Weapon Input")
+	drawRectS(80, 36, 27, 11)
+	drawRectS(78, 34, 31, 15)
 	
 	-- draw input if one is selected
 	if motor_list_index == 0 then
-		lcd.drawText(82, 38, "----")
+		drawTextS(82, 38, "----")
 	else
-		lcd.drawText(82, 38, source_list[motor_list_index] or "----")
+		drawTextS(82, 38, source_list[motor_list_index] or "----")
 		drawCheck(113, 38)
 	end
 	
@@ -346,7 +373,7 @@ local function drawWeaponRadioPage(event)
 		is_editing = not is_editing
 	elseif is_editing then
 		-- handle events to get TX inputs
-		lcd.drawRectangle(79, 35, 29, 13)
+		drawRectS(79, 35, 29, 13)
 		if event == EVT_VIRTUAL_NEXT then
 	    	motor_list_index = (motor_list_index + 1) % #source_list
 	    elseif event == EVT_VIRTUAL_PREV then
@@ -382,29 +409,29 @@ end
 local function drawServoRadioPage(event)
 	-- draw common elements
 	lcd.clear()
-	lcd.drawScreenTitle("Kiwi-K Servo Setup", page_index, page_count)
-	lcd.drawText(6, 11, "SERVO SETUP", MIDSIZE)
-	lcd.drawText(7, 30, "Servo Input")
-	lcd.drawText(9, 45, "Disarm Pos.")
-	lcd.drawRectangle(80, 28, 27, 11)
-	lcd.drawRectangle(80, 43, 27, 11)
+	drawTitleSafe("Kiwi-K Servo Setup", page_index, page_count)
+	drawTextS(6, 11, "SERVO SETUP", MIDSIZE)
+	drawTextS(7, 30, "Servo Input")
+	drawTextS(9, 45, "Disarm Pos.")
+	drawRectS(80, 28, 27, 11)
+	drawRectS(80, 43, 27, 11)
 	
 	-- draw elements if servo input selected
 	if servo_list_index == 0 then
-		lcd.drawText(82, 30, "----")
-		lcd.drawText(82, 45, "----")
+		drawTextS(82, 30, "----")
+		drawTextS(82, 45, "----")
 	else
-		lcd.drawText(82, 30, source_list[servo_list_index] or "----")
-		lcd.drawText(82, 45, servo_center_pos or "----")
+		drawTextS(82, 30, source_list[servo_list_index] or "----")
+		drawTextS(82, 45, servo_center_pos or "----")
 		drawCheck(113, 30)
 		drawCheck(113, 45) 
 	end
 	
 	-- draw selection box based on page_field
 	if page_field == 0 then
-		lcd.drawRectangle(78, 26, 31, 15)
+		drawRectS(78, 26, 31, 15)
 	else
-		lcd.drawRectangle(78, 41, 31, 15)
+		drawRectS(78, 41, 31, 15)
 	end	
 	
 	-- handle events
@@ -418,7 +445,7 @@ local function drawServoRadioPage(event)
 	elseif is_editing then
 		-- handle input selection
 		if page_field == 0 then
-			lcd.drawRectangle(79, 27, 29, 13)
+			drawRectS(79, 27, 29, 13)
 			if event == EVT_VIRTUAL_NEXT then
 		    	servo_list_index = (servo_list_index + 1) % #source_list
 		    elseif event == EVT_VIRTUAL_PREV then
@@ -431,7 +458,7 @@ local function drawServoRadioPage(event)
 		else
 			-- handle center pos. selection
 			if servo_list_index ~= 0 then
-				lcd.drawRectangle(79, 42, 29, 13)
+				drawRectS(79, 42, 29, 13)
 				if event == EVT_VIRTUAL_NEXT then
 			    	if servo_center_pos < 100 then
 			    		servo_center_pos = servo_center_pos + 5
@@ -471,18 +498,18 @@ end
 local function drawSafetyRadioPage(event)
 	-- draw common elements
 	lcd.clear()
-	lcd.drawScreenTitle("Kiwi-K Safety Setup", page_index, page_count)
-	lcd.drawText(6, 11, "SAFETY SETUP", MIDSIZE)
-	lcd.drawText(6, 38, "Safety Input")
-	lcd.drawText(6, 47, "(Disarmed Pos.)", SMLSIZE)
-	lcd.drawRectangle(80, 36, 27, 11)
-	lcd.drawRectangle(78, 34, 31, 15)
+	drawTitleSafe("Kiwi-K Safety Setup", page_index, page_count)
+	drawTextS(6, 11, "SAFETY SETUP", MIDSIZE)
+	drawTextS(6, 38, "Safety Input")
+	drawTextS(6, 47, "(Disarmed Pos.)", SMLSIZE)
+	drawRectS(80, 36, 27, 11)
+	drawRectS(78, 34, 31, 15)
 	
 	-- draw selected safety switch if applicable
 	if safety_list_index == 0 then
-		lcd.drawText(82, 38, "----")
+		drawTextS(82, 38, "----")
 	else
-		lcd.drawText(82, 38, switch_list[safety_list_index] or "----")
+		drawTextS(82, 38, switch_list[safety_list_index] or "----")
 		drawCheck(113, 38)
 	end
 	
@@ -492,7 +519,7 @@ local function drawSafetyRadioPage(event)
 		is_editing = not is_editing
 	elseif is_editing then
 		-- handle switch input selection for safety
-		lcd.drawRectangle(79, 35, 29, 13)
+		drawRectS(79, 35, 29, 13)
 		if event == EVT_VIRTUAL_NEXT then
 	    	safety_list_index = (safety_list_index + 1) % #switch_list
 	    elseif event == EVT_VIRTUAL_PREV then
@@ -528,34 +555,34 @@ end
 local function drawDriveRadioPage(event)
 	-- draw common elements
 	lcd.clear()
-	lcd.drawScreenTitle("Kiwi-K Drive Setup", page_index, page_count)
-	lcd.drawText(6, 11, "DRIVE SETUP", MIDSIZE)
-	lcd.drawText(17, 30, "F/B Input")
-	lcd.drawText(18, 45, "R/L Input")
-	lcd.drawRectangle(80, 28, 27, 11)
-	lcd.drawRectangle(80, 43, 27, 11)
+	drawTitleSafe("Kiwi-K Drive Setup", page_index, page_count)
+	drawTextS(6, 11, "DRIVE SETUP", MIDSIZE)
+	drawTextS(17, 30, "F/B Input")
+	drawTextS(18, 45, "R/L Input")
+	drawRectS(80, 28, 27, 11)
+	drawRectS(80, 43, 27, 11)
 	
 	-- draw fb input if selected
 	if fb_list_index == 0 then
-		lcd.drawText(82, 30, "----")
+		drawTextS(82, 30, "----")
 	else
-		lcd.drawText(82, 30, source_list[fb_list_index] or "----")
+		drawTextS(82, 30, source_list[fb_list_index] or "----")
 		drawCheck(113, 30)
 	end
 	
 	-- draw lr input if selected
 	if lr_list_index == 0 then
-		lcd.drawText(82, 45, "----")
+		drawTextS(82, 45, "----")
 	else
-		lcd.drawText(82, 45, source_list[lr_list_index] or "----")
+		drawTextS(82, 45, source_list[lr_list_index] or "----")
 		drawCheck(113, 45) 
 	end
 	
 	-- draw selection boxes based on page_field
 	if page_field == 0 then
-		lcd.drawRectangle(78, 26, 31, 15)
+		drawRectS(78, 26, 31, 15)
 	else
-		lcd.drawRectangle(78, 41, 31, 15)
+		drawRectS(78, 41, 31, 15)
 	end	
 	
 	-- handle events
@@ -565,7 +592,7 @@ local function drawDriveRadioPage(event)
 	elseif is_editing then
 		if page_field == 0 then
 			-- handle fb input selection
-			lcd.drawRectangle(79, 27, 29, 13)
+			drawRectS(79, 27, 29, 13)
 			if event == EVT_VIRTUAL_NEXT then
 		    	fb_list_index = (fb_list_index + 1) % #source_list
 		    elseif event == EVT_VIRTUAL_PREV then
@@ -577,7 +604,7 @@ local function drawDriveRadioPage(event)
 		    end
 		else
 			-- handle lr input selection
-			lcd.drawRectangle(79, 42, 29, 13)
+			drawRectS(79, 42, 29, 13)
 			if event == EVT_VIRTUAL_NEXT then
 		    	lr_list_index = (lr_list_index + 1) % #source_list
 		    elseif event == EVT_VIRTUAL_PREV then
@@ -617,8 +644,8 @@ end
 local function drawExitPage(event)
 	-- draw common elements
 	lcd.clear()
-	lcd.drawScreenTitle("Kiwi-K Finish Setup", page_index, page_count)
-	lcd.drawText(6, 11, "FINISH SETUP", MIDSIZE)
+	drawTitleSafe("Kiwi-K Finish Setup", page_index, page_count)
+	drawTextS(6, 11, "FINISH SETUP", MIDSIZE)
 	
 	-- evaluate if all conditions to save are met (all fields filled)
 	local can_save = true
@@ -642,10 +669,10 @@ local function drawExitPage(event)
 	
 	if can_save then
 		-- if saving is possible, draw text
-		lcd.drawText(6, 27, "All fields populated!", SMLSIZE)
-		lcd.drawText(6, 37, "Save & Exit to make mix.", SMLSIZE)		
-		lcd.drawText(30, 50, "Save and Exit")
-		lcd.drawRectangle(28, 48, 73, 11)
+		drawTextS(6, 27, "All fields populated!", SMLSIZE)
+		drawTextS(6, 37, "Save & Exit to make mix.", SMLSIZE)		
+		drawTextS(30, 50, "Save and Exit")
+		drawRectS(28, 48, 73, 11)
 		if event == EVT_VIRTUAL_ENTER then
 			cleanModel()
 			
@@ -724,11 +751,11 @@ local function drawExitPage(event)
 		end
 	else
 		-- if conditions not met, draw warning
-		lcd.drawText(6, 27, "Populate all fields to", SMLSIZE)
-		lcd.drawText(6, 37, "save and exit properly.", SMLSIZE)
+		drawTextS(6, 27, "Populate all fields to", SMLSIZE)
+		drawTextS(6, 37, "save and exit properly.", SMLSIZE)
 		
-		lcd.drawText(28, 50, "Exit (No Save)")
-		lcd.drawRectangle(26, 48, 75, 11)
+		drawTextS(28, 50, "Exit (No Save)")
+		drawRectS(26, 48, 75, 11)
 		-- exit without saving when conditions not met
 		if event == EVT_VIRTUAL_ENTER then
 			return 2
@@ -761,6 +788,12 @@ end
 
 -- main run function
 local function run(event)
+        if isCompanion then
+            preview("define_model")
+            return 0
+        end
+
+
 	updatePageCount()
 	
 	-- draw current page
